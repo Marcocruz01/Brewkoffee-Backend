@@ -1,0 +1,168 @@
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Roles de usuario para el sistema de brewkoffee
+enum Role {
+  ADMIN
+  WAITER
+  KITCHEN
+}
+
+// Datos de horario
+enum Shift {
+  MORNING
+  EVENING
+  FULL
+}
+
+// Enum para el estatus de la mesa
+enum TableStatus {
+  AVAILABLE
+  OCCUPIED
+  RESERVED
+}
+
+// Enum para la zona de la mesa
+enum TableZone {
+  INDOOR
+  OUTDOOR
+  TERRACE
+  BAR
+}
+
+// Tipos de orden
+enum OrderType {
+  DINE_IN
+  TAKEOUT
+}
+
+// Estados de las ordenes
+enum OrderStatus {
+  PENDING
+  IN_PROGRESS
+  READY
+  DELIVERED
+  CANCELLED
+}
+
+// Metodos de pago
+enum PaymentMethod {
+  CASH
+  CARD
+}
+
+// Modelo del usuario
+model User {
+  id               String    @id @default(uuid())
+  name             String
+  lastname         String
+  email            String    @unique
+  password         String
+  role             Role
+  age              Int
+  schedule         Shift
+  resetToken       String?
+  resetTokenExpiry DateTime?
+  resetAttempts    Int       @default(0)
+  orders           Order[]
+  payments Payment[]
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+// Modelo de mesa
+model Table {
+  id        String      @id @default(uuid())
+  number    Int         @unique
+  capacity  Int
+  status    TableStatus @default(AVAILABLE)
+  zone      TableZone
+  orders    Order[]
+  payments Payment[]
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+}
+
+// Modelo de categoría
+model Category {
+  id        String    @id @default(uuid())
+  name      String    @unique
+  products  Product[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+// Modelo del producto
+model Product {
+  id          String           @id @default(uuid())
+  name        String
+  description String?
+  image       String?
+  active      Boolean          @default(true)
+  category    Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  categoryId  String
+  variants    ProductVariant[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+// Modelo de las variantes del producto
+model ProductVariant {
+  id         String      @id @default(uuid())
+  name       String
+  price      Float
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId  String
+  orderItems OrderItem[]
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+}
+
+// Modelo de la orden
+model Order {
+  id           String      @id @default(uuid())
+  type         OrderType
+  customerName String?
+  table        Table?      @relation(fields: [tableId], references: [id])
+  tableId      String?
+  employee     User        @relation(fields: [employeeId], references: [id])
+  employeeId   String
+  items        OrderItem[]
+  status       OrderStatus @default(PENDING)
+  paid         Boolean     @default(false)
+  subtotal     Float
+  tax          Float
+  total        Float
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+// Modelo del item/producto
+model OrderItem {
+  id        String         @id @default(uuid())
+  order     Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId   String
+  variant   ProductVariant @relation(fields: [variantId], references: [id])
+  variantId String
+  quantity  Int
+  price     Float
+}
+
+model Payment {
+  id         String        @id @default(uuid())
+  table      Table?        @relation(fields: [tableId], references: [id])
+  tableId    String?
+  employee   User          @relation(fields: [employeeId], references: [id])
+  employeeId String
+  amount     Float
+  method     PaymentMethod
+  createdAt  DateTime      @default(now())
+}

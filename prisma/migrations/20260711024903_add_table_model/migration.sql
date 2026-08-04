@@ -1,0 +1,21 @@
+-- CreateEnum
+CREATE TYPE "TableStatus" AS ENUM ('AVAILABLE', 'OCCUPIED', 'RESERVED');
+
+-- CreateEnum
+CREATE TYPE "TableZone" AS ENUM ('INSIDE', 'TERRACE', 'BAR');
+
+-- CreateTable
+CREATE TABLE "Table" (
+    "id" TEXT NOT NULL,
+    "number" INTEGER NOT NULL,
+    "capacity" INTEGER NOT NULL,
+    "status" "TableStatus" NOT NULL DEFAULT 'AVAILABLE',
+    "zone" "TableZone" NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "Table_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Table_number_key" ON "Table"("number");
