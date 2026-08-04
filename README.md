@@ -1,4 +1,4 @@
-# BrewKoffee ☕
+# BrewKoffee 
 
 A full-stack Point of Sale (POS) system built for coffee shop operations — from taking orders to managing the kitchen queue, tracking tables, and processing payments.
 
